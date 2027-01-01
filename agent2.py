@@ -6,12 +6,17 @@ import os
 genai.configure(api_key="PASTE_YOUR_GEMINI_API_HERE")
 model = genai.GenerativeModel("gemini-2.0-flash")
 
+
 def safe_json_parse(text, fallback_code=""):
     cleaned = re.sub(r"```(json)?", "", text).strip()
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
-        return {"explanation": "Could not parse AI response", "fixed_code": fallback_code}
+        return {
+            "explanation": "Could not parse AI response",
+            "fixed_code": fallback_code,
+        }
+
 
 def fix_code(file_path):
     with open(file_path, "r") as f:
@@ -26,7 +31,7 @@ def fix_code(file_path):
     {code}
     """
     response = model.generate_content(prompt)
-    print("RAW RESPONSE:\n", response.text, "\n" + "-"*50)
+    print("RAW RESPONSE:\n", response.text, "\n" + "-" * 50)
 
     result = safe_json_parse(response.text, code)
     if "fixed_code" in result:
